@@ -1,0 +1,30 @@
+name: Publish gift
+on: workflow_dispatch
+permissions: {}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Read the private gift repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: AtomicGlance/lily-post
+          ref: main
+          ssh-key: ${{ secrets.LILY_READ_KEY }}
+          persist-credentials: false
+          path: gift
+      - name: Export the website
+        run: |
+          mkdir -p public/lily-post
+          git -C gift archive HEAD | tar -x -C public/lily-post
+      - name: Package website
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: public
+      - name: Publish
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
